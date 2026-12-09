@@ -32,8 +32,8 @@ export default async function Home() {
     );
   }
 
-  // New users choose a name before anything else. Every private page will need this check;
-  // for now home is the only one.
+  // New users choose a name before anything else. Private pages get this check from
+  // requireOnboardedUser(); home does it here because it also has a signed-out version.
   const profile = await getProfile(supabase, claims.sub);
   if (!isOnboarded(profile)) redirect(ONBOARDING_PATH);
 
