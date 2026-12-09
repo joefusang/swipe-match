@@ -34,6 +34,7 @@ Not allowed: a separate backend server, an ORM, Redux or other global state libr
 | Rebuild local database    | `pnpm db:reset` (re-runs every migration and the seed)            |
 | Database tests (pgTAP)    | `pnpm db:test` (files in `supabase/tests/database/`)              |
 | New migration             | `pnpm db:migration <name>`                                        |
+| Regenerate DB types       | `pnpm db:types` (after every migration; CI fails if out of date)  |
 
 Local Supabase runs in Docker (OrbStack). Config is `supabase/config.jsonc` (CLI 3.x uses JSONC, not TOML). Studio: http://127.0.0.1:54323. Emails, including sign-in codes, land in Mailpit: http://127.0.0.1:54324.
 
@@ -42,6 +43,7 @@ Local Supabase runs in Docker (OrbStack). Config is `supabase/config.jsonc` (CLI
 - Email one-time codes only (`signInWithOtp` then `verifyOtp` with `type: "email"`), never magic links: an installed iOS web app has storage separate from Safari.
 - `src/proxy.ts` refreshes the session on every request and redirects signed-out visitors. Routes are private unless listed in `src/lib/auth/paths.ts`.
 - On the server, check the user with `supabase.auth.getClaims()`, never `getSession()`.
+- Signed-in users with `profiles.onboarded_at` null must be sent to `/onboarding`. Every private page checks this with `getProfile` and `isOnboarded` from `src/lib/profiles/queries.ts` (only `/` so far).
 
 ## PWA
 
