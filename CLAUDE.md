@@ -32,6 +32,8 @@ Not allowed: a separate backend server, an ORM, Redux or other global state libr
 | Production build          | `pnpm build`                                                      |
 | Local Supabase            | `pnpm db:start`, `pnpm db:stop`, `pnpm db:status`                 |
 | Rebuild local database    | `pnpm db:reset` (re-runs every migration and the seed)            |
+| Database tests (pgTAP)    | `pnpm db:test` (files in `supabase/tests/database/`)              |
+| New migration             | `pnpm db:migration <name>`                                        |
 
 Local Supabase runs in Docker (OrbStack). Config is `supabase/config.jsonc` (CLI 3.x uses JSONC, not TOML). Studio: http://127.0.0.1:54323. Emails, including sign-in codes, land in Mailpit: http://127.0.0.1:54324.
 
@@ -62,8 +64,7 @@ Environment note for agents: Node is managed by `fnm`, which only hooks into int
 
 ## SQL workflow with Joe
 
-- **Joe writes** the Phase 0 `profiles` SQL (table, signup trigger, RLS). For these: write the pgTAP tests and a spec first, open the PR with failing tests, Joe implements until they pass, then review.
-- **Claude drafts, Joe reviews** all later SQL (RLS policies, `get_deck`, the match trigger, `lock_session`). Describe the approach and tests before writing.
+- **Claude drafts, Joe reviews** all SQL (RLS policies, `get_deck`, the match trigger, `lock_session`). Describe the approach and write the pgTAP tests before the SQL. Joe originally planned to write the Phase 0 `profiles` SQL himself, then handed it to Claude (tests first, same as everything else).
 - `security definer` functions always `set search_path = ''` and check membership explicitly.
 
 ## Product constraints
