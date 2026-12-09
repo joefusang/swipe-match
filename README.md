@@ -41,4 +41,5 @@ Then open http://localhost:3000. Sign-in codes are not really emailed locally: t
 ## Project docs
 
 - [Product and build brief](docs/BRIEF.md)
+- [Deploying (Supabase, Gmail SMTP, Vercel)](docs/deploying.md)
 - [Architecture decision records](docs/decisions/)
