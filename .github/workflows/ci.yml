@@ -34,4 +34,10 @@ jobs:
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm test
+
+      # The build validates these env vars (src/lib/env.ts) but never calls Supabase, so the
+      # well-known local stack URL and a placeholder key are enough. Real values live in Vercel.
       - run: pnpm build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
