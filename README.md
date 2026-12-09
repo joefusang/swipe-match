@@ -37,6 +37,8 @@ Then open http://localhost:3000. Sign-in codes are not really emailed locally: t
 | Unit tests                                | `pnpm test`                                        |
 | End-to-end tests (WebKit at iPhone sizes) | `pnpm test:e2e`                                    |
 | Rebuild the local database                | `pnpm db:reset`                                    |
+| Database tests (pgTAP)                    | `pnpm db:test`                                     |
+| Regenerate TypeScript types from the DB   | `pnpm db:types`                                    |
 
 ## Project docs
 

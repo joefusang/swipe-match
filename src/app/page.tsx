@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { InstallHint } from "@/components/install-hint";
 import { Button } from "@/components/ui/button";
+import { ONBOARDING_PATH } from "@/lib/auth/paths";
+import { getProfile, isOnboarded } from "@/lib/profiles/queries";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./sign-in/actions";
 
@@ -29,11 +32,16 @@ export default async function Home() {
     );
   }
 
+  // New users choose a name before anything else. Every private page will need this check;
+  // for now home is the only one.
+  const profile = await getProfile(supabase, claims.sub);
+  if (!isOnboarded(profile)) redirect(ONBOARDING_PATH);
+
   // Placeholder home screen. Groups, sessions and lists arrive in later phases.
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-6 py-12">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Swipe Match</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Hi, {profile.display_name}</h1>
         <p className="text-muted-foreground">Signed in as {claims.email}</p>
       </div>
       <InstallHint />

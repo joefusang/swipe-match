@@ -1,6 +1,9 @@
 /** Where people land when they need to sign in. */
 export const SIGN_IN_PATH = "/sign-in";
 
+/** Where signed-in people go until they have set their name (profiles.onboarded_at is null). */
+export const ONBOARDING_PATH = "/onboarding";
+
 /**
  * Routes anyone can open without signing in. Everything else is private by default, so a new
  * page is protected unless it is deliberately added here.
