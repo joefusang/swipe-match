@@ -1,4 +1,4 @@
-import { ChevronLeft, ExternalLink } from "lucide-react";
+import { ChevronLeft, ExternalLink, Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,6 +6,7 @@ import { cache } from "react";
 import { PeanutNotice } from "@/components/recipes/peanut-warning";
 import { RecipeImage } from "@/components/recipes/recipe-image";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { requireOnboardedUser } from "@/lib/auth/require-user";
 import { formatMinutes } from "@/lib/recipes/format";
 import { getRecipe } from "@/lib/recipes/queries";
@@ -42,13 +43,23 @@ export default async function RecipePage({ params }: PageProps<"/recipes/[id]">)
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6">
-      <Link
-        href="/recipes"
-        className="-ml-1 flex w-fit items-center gap-0.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ChevronLeft aria-hidden className="size-4" />
-        Recipes
-      </Link>
+      <div className="flex items-center justify-between">
+        <Link
+          href="/recipes"
+          className="-ml-1 flex w-fit items-center gap-0.5 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ChevronLeft aria-hidden className="size-4" />
+          Recipes
+        </Link>
+        {recipe.is_yours && (
+          <Button asChild variant="outline" className="h-9">
+            <Link href={`/recipes/${recipe.id}/edit`}>
+              <Pencil aria-hidden />
+              Edit
+            </Link>
+          </Button>
+        )}
+      </div>
 
       <RecipeImage
         src={recipe.image_url}
