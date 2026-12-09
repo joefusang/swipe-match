@@ -1,13 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { requestCode } from "./helpers/auth";
 import { getSignInCode, uniqueEmail } from "./helpers/mailpit";
 
 // Needs the local Supabase stack running (`pnpm db:start`).
-
-async function requestCode(page: Page, email: string) {
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Send code" }).click();
-  await expect(page.getByText(`We've emailed a 6-digit code to ${email}`)).toBeVisible();
-}
 
 test("signs in with an emailed code, then signs out", async ({ page }) => {
   const email = uniqueEmail();
@@ -19,6 +14,8 @@ test("signs in with an emailed code, then signs out", async ({ page }) => {
   await page.getByLabel("Code").fill(await getSignInCode(email));
   await page.getByRole("button", { name: "Sign in" }).click();
 
+  // A brand-new user is sent to choose a name first (tests/e2e/onboarding.spec.ts).
+  await expect(page).toHaveURL(/\/onboarding$/);
   await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();

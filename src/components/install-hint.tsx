@@ -1,32 +1,11 @@
 "use client";
 
 import { Share } from "lucide-react";
-import { useSyncExternalStore } from "react";
-import { installPlatform, readInstallContext, type InstallPlatform } from "@/lib/pwa/install";
-
-// Whether the app is installed is only knowable in the browser. useSyncExternalStore lets the
-// server render nothing (getServerSnapshot returns null) and the browser fill in the real
-// answer, without a hydration mismatch and without a setState-in-useEffect.
-
-const STANDALONE_QUERY = "(display-mode: standalone)";
-
-function subscribe(onChange: () => void) {
-  const query = window.matchMedia(STANDALONE_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
-function getSnapshot(): InstallPlatform | null {
-  return installPlatform(readInstallContext());
-}
-
-function getServerSnapshot(): InstallPlatform | null {
-  return null;
-}
+import { useInstallPlatform } from "@/hooks/use-install-platform";
 
 /** "Add to Home Screen" instructions. Renders nothing once the app is installed. */
 export function InstallHint() {
-  const platform = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const platform = useInstallPlatform();
 
   if (platform === null || platform === "installed") return null;
 
