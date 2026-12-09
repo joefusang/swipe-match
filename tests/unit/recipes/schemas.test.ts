@@ -51,6 +51,31 @@ describe("recipeDraftSchema", () => {
   });
 });
 
+describe("total time", () => {
+  const draft = (times: Record<string, string>) =>
+    recipeDraftSchema.parse({
+      ...validForm,
+      prep_minutes: "",
+      cook_minutes: "",
+      total_minutes: "",
+      ...times,
+    }).total_minutes;
+
+  it("is worked out from prep and cook when left blank", () => {
+    expect(draft({ prep_minutes: "10", cook_minutes: "25" })).toBe(35);
+    expect(draft({ cook_minutes: "25" })).toBe(25);
+  });
+
+  it("keeps a total that was given, even if it differs", () => {
+    expect(draft({ prep_minutes: "10", cook_minutes: "25", total_minutes: "60" })).toBe(60);
+  });
+
+  it("stays blank when there is nothing to work it out from, or the sum is over a day", () => {
+    expect(draft({})).toBeNull();
+    expect(draft({ prep_minutes: "1000", cook_minutes: "1000" })).toBeNull();
+  });
+});
+
 describe("ingredientsFromText", () => {
   it("parses each line, guesses its aisle and skips blanks and headings", () => {
     const ingredients = ingredientsFromText("For the dal:\n200g red lentils\n\n1 tsp salt\r\n");
