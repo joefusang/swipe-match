@@ -53,6 +53,21 @@ jobs:
         with:
           version: 3.5.0
 
+      # Node and pnpm, only for formatting the generated types below.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
       # Starts only Postgres (in Docker on the runner) and applies every migration.
       - run: supabase db start
       - run: supabase test db
+
+      # src/types/database.ts is generated from the database. If a migration changed the schema
+      # but nobody ran `pnpm db:types`, regenerating here changes the file and this step fails.
+      - name: Generated types match the migrations
+        run: |
+          pnpm db:types
+          git diff --exit-code -- src/types/database.ts

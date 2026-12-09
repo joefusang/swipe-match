@@ -21,7 +21,8 @@
     "db:status": "supabase status",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:migration": "supabase migration new"
+    "db:migration": "supabase migration new",
+    "db:types": "supabase gen types --lang typescript --schema public > src/types/database.ts && prettier --write --log-level warn src/types/database.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
