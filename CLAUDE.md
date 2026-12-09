@@ -28,10 +28,18 @@ Not allowed: a separate backend server, an ORM, Redux or other global state libr
 | Dev server                | `pnpm dev`                                                        |
 | Lint / format / typecheck | `pnpm lint`, `pnpm format`, `pnpm format:check`, `pnpm typecheck` |
 | Unit tests                | `pnpm test` (watch: `pnpm test:watch`)                            |
-| End-to-end tests          | `pnpm test:e2e` (starts `pnpm dev` itself)                        |
+| End-to-end tests          | `pnpm test:e2e` (starts `pnpm dev` itself; needs the local stack) |
 | Production build          | `pnpm build`                                                      |
+| Local Supabase            | `pnpm db:start`, `pnpm db:stop`, `pnpm db:status`                 |
+| Rebuild local database    | `pnpm db:reset` (re-runs every migration and the seed)            |
 
-Database commands (`db:start`, `db:reset`, `db:test`, `db:types`) arrive with the Supabase setup.
+Local Supabase runs in Docker (OrbStack). Config is `supabase/config.jsonc` (CLI 3.x uses JSONC, not TOML). Studio: http://127.0.0.1:54323. Emails, including sign-in codes, land in Mailpit: http://127.0.0.1:54324.
+
+## Auth
+
+- Email one-time codes only (`signInWithOtp` then `verifyOtp` with `type: "email"`), never magic links: an installed iOS web app has storage separate from Safari.
+- `src/proxy.ts` refreshes the session on every request and redirects signed-out visitors. Routes are private unless listed in `src/lib/auth/paths.ts`.
+- On the server, check the user with `supabase.auth.getClaims()`, never `getSession()`.
 
 Environment note for agents: Node is managed by `fnm`, which only hooks into interactive shells. In a non-interactive shell, run `export PATH="$HOME/.local/share/fnm/aliases/default/bin:$PATH"` first.
 

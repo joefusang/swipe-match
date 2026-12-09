@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Swipe Match",
+  title: { default: "Swipe Match", template: "%s | Swipe Match" },
   description: "Swipe through recipes together. When you all like the same one, it's a match.",
 };
 

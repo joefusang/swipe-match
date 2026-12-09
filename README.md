@@ -20,20 +20,23 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Supab
 
 ## Running it locally
 
-Prerequisites: Node 26 (see `.node-version`), pnpm 12.
+Prerequisites: Node 26 (see `.node-version`), pnpm 12, the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) and a Docker runtime (OrbStack on macOS).
 
 ```bash
 pnpm install
+pnpm db:start              # local Postgres, Auth, Realtime and Studio in Docker
+cp .env.example .env.local # then paste the publishable key from `pnpm db:status`
 pnpm dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. Sign-in codes are not really emailed locally: they arrive in the local inbox at http://127.0.0.1:54324.
 
 | Task                                      | Command                                            |
 | ----------------------------------------- | -------------------------------------------------- |
 | Lint, format check, typecheck             | `pnpm lint`, `pnpm format:check`, `pnpm typecheck` |
 | Unit tests                                | `pnpm test`                                        |
 | End-to-end tests (WebKit at iPhone sizes) | `pnpm test:e2e`                                    |
+| Rebuild the local database                | `pnpm db:reset`                                    |
 
 ## Project docs
 
