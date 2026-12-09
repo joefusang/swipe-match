@@ -32,6 +32,8 @@ New free projects cannot edit email templates on Supabase's built-in mailer, and
 
 ## 3. Database migrations
 
+Do this before step 4, so the signup trigger exists before anyone can sign in. Run it from an up-to-date `main` (`git switch main && git pull`).
+
 ```bash
 supabase login                          # (you) opens the browser once
 supabase link --project-ref <your-ref>  # asks for the database password from step 1
@@ -47,6 +49,7 @@ Run `supabase db push` again whenever a merged PR adds a migration.
 3. Before the first deploy, add environment variables for **Production** and **Preview**:
    - `NEXT_PUBLIC_SUPABASE_URL`: `https://<your-ref>.supabase.co`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: Supabase, **Project Settings, API Keys**, the key starting `sb_publishable_`
+   - `ENABLE_EXPERIMENTAL_COREPACK`: `1`. This makes Vercel install the exact pnpm version pinned in `package.json` (`packageManager`). Without it Vercel guesses from the lockfile, picks an older pnpm, and the install can fail.
 
    Never add the `sb_secret_` key here.
 
