@@ -1,0 +1,64 @@
+# Swipe Match
+
+A "Tinder for recipes" PWA for couples and small groups. The full brief is [docs/BRIEF.md](docs/BRIEF.md): read it before starting a phase. Work one phase at a time (brief section 15) and stop at the end of each phase for Joe.
+
+**Current phase: 0 (foundations).**
+
+@AGENTS.md
+
+## Who this is for
+
+Joe is an analytics engineer (strong SQL, newer to TypeScript and React). The repo is a public portfolio piece, so Joe must be able to explain every decision and line. Explain non-obvious code with short comments and plain-English notes in PR descriptions.
+
+## Stack
+
+- Next.js 16 (App Router, `src/` directory, Turbopack, Cache Components **off**), React 19, TypeScript `strict`
+- Tailwind CSS v4 (`@tailwindcss/turbopack`), shadcn/ui (Radix base, Nova preset), `cn` helper from the `cn` package
+- Supabase: Postgres, Auth (email one-time codes), Realtime, RLS. Client libraries `@supabase/supabase-js` and `@supabase/ssr`
+- Zod for validation at every boundary
+- Vitest (unit), Playwright with WebKit at iPhone widths (end to end), pgTAP via `supabase test db`
+- pnpm 12, Node 26 (pinned in `.node-version`, managed by `fnm`), ESLint 10 plus Prettier
+
+Not allowed: a separate backend server, an ORM, Redux or other global state libraries, CSS-in-JS. Ask Joe before adding any dependency not named in brief section 5.
+
+## Commands
+
+| Task                      | Command                                                           |
+| ------------------------- | ----------------------------------------------------------------- |
+| Dev server                | `pnpm dev`                                                        |
+| Lint / format / typecheck | `pnpm lint`, `pnpm format`, `pnpm format:check`, `pnpm typecheck` |
+| Unit tests                | `pnpm test` (watch: `pnpm test:watch`)                            |
+| End-to-end tests          | `pnpm test:e2e` (starts `pnpm dev` itself)                        |
+| Production build          | `pnpm build`                                                      |
+
+Database commands (`db:start`, `db:reset`, `db:test`, `db:types`) arrive with the Supabase setup.
+
+Environment note for agents: Node is managed by `fnm`, which only hooks into interactive shells. In a non-interactive shell, run `export PATH="$HOME/.local/share/fnm/aliases/default/bin:$PATH"` first.
+
+## Conventions
+
+- Feature branch and pull request per meaningful chunk; conventional commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`). PR descriptions explain the why.
+- Business logic lives in plain TypeScript under `src/lib/` (reusable by a future native app), not in components.
+- Controlled vocabularies live in `src/lib/vocab.ts`, mirrored as `check` constraints on `text` columns.
+- Keep the app name out of database identifiers and code symbols so a rename stays cheap.
+- Secrets only in `.env.local` (gitignored). Keep `.env.example` current. The Supabase secret key may only be imported from server code guarded by `server-only`.
+- Record decisions as short ADRs in `docs/decisions/`.
+- **House style for docs and UI copy: British English, plain and direct, never em dashes.**
+
+## SQL workflow with Joe
+
+- **Joe writes** the Phase 0 `profiles` SQL (table, signup trigger, RLS). For these: write the pgTAP tests and a spec first, open the PR with failing tests, Joe implements until they pass, then review.
+- **Claude drafts, Joe reviews** all later SQL (RLS policies, `get_deck`, the match trigger, `lock_session`). Describe the approach and tests before writing.
+- `security definer` functions always `set search_path = ''` and check membership explicitly.
+
+## Product constraints
+
+- Someone in the group has a **peanut allergy**. Seed recipes must contain no peanuts, peanut butter, groundnut oil or satay.
+- No peeking: during an active session members see matches, never each other's individual swipes.
+
+## Decisions
+
+- [0001: PWA, not native](docs/decisions/0001-pwa-not-native.md)
+- [0002: Supabase, with Gmail SMTP for auth emails](docs/decisions/0002-supabase.md)
+- Cache Components are off: almost every page is per-user and reads auth cookies, so caching rules add complexity with no benefit yet.
+- Supabase project and Vercel functions both in London.

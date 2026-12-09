@@ -1,0 +1,41 @@
+# Swipe Match
+
+> **Work in progress.** Currently building Phase 0 (foundations). See the [roadmap](#roadmap).
+
+Swipe Match is a "Tinder for recipes" for couples and small groups. Everyone in a group swipes through the same deck of recipes. When enough of you like the same one, it's a match. Lock it in and the app builds a shopping list you tick off together in the shop, live across everyone's phones. At home, the recipe is one tap away.
+
+It's a Progressive Web App, installed to the iPhone home screen from Safari, built with Next.js and Supabase.
+
+## Roadmap
+
+- [ ] **Phase 0, foundations:** scaffold, email code sign-in, profiles, installable PWA, CI, deploy
+- [ ] **Phase 1, recipes:** seed recipes, library, manual entry, import from a recipe URL
+- [ ] **Phase 2, groups and swiping:** groups and invites, sessions, the swipe deck, realtime matches, event logging
+- [ ] **Phase 3, shopping and cooking:** lock in, shared shopping list, cooking view
+- Later: quality-of-life features, a dbt analytics project on the event data, smarter recipe tagging
+
+## Tech stack
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Supabase (Postgres, Auth, Realtime, Row Level Security), Zod, Vitest, Playwright, pgTAP, GitHub Actions, Vercel.
+
+## Running it locally
+
+Prerequisites: Node 26 (see `.node-version`), pnpm 12.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Then open http://localhost:3000.
+
+| Task                                      | Command                                            |
+| ----------------------------------------- | -------------------------------------------------- |
+| Lint, format check, typecheck             | `pnpm lint`, `pnpm format:check`, `pnpm typecheck` |
+| Unit tests                                | `pnpm test`                                        |
+| End-to-end tests (WebKit at iPhone sizes) | `pnpm test:e2e`                                    |
+
+## Project docs
+
+- [Product and build brief](docs/BRIEF.md)
+- [Architecture decision records](docs/decisions/)
