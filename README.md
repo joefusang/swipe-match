@@ -1,6 +1,6 @@
 # Swipe Match
 
-> **Work in progress.** Currently building Phase 0 (foundations). See the [roadmap](#roadmap).
+> **Work in progress.** Phase 0 (foundations) is live; currently building Phase 1 (recipes). See the [roadmap](#roadmap).
 
 Swipe Match is a "Tinder for recipes" for couples and small groups. Everyone in a group swipes through the same deck of recipes. When enough of you like the same one, it's a match. Lock it in and the app builds a shopping list you tick off together in the shop, live across everyone's phones. At home, the recipe is one tap away.
 
@@ -8,7 +8,7 @@ It's a Progressive Web App, installed to the iPhone home screen from Safari, bui
 
 ## Roadmap
 
-- [ ] **Phase 0, foundations:** scaffold, email code sign-in, profiles, installable PWA, CI, deploy
+- [x] **Phase 0, foundations:** scaffold, email code sign-in, profiles, installable PWA, CI, deploy
 - [ ] **Phase 1, recipes:** seed recipes, library, manual entry, import from a recipe URL
 - [ ] **Phase 2, groups and swiping:** groups and invites, sessions, the swipe deck, realtime matches, event logging
 - [ ] **Phase 3, shopping and cooking:** lock in, shared shopping list, cooking view

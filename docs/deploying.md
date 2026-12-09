@@ -35,12 +35,15 @@ New free projects cannot edit email templates on Supabase's built-in mailer, and
 Do this before step 4, so the signup trigger exists before anyone can sign in. Run it from an up-to-date `main` (`git switch main && git pull`).
 
 ```bash
-supabase login                          # (you) opens the browser once
-supabase link --project-ref <your-ref>  # asks for the database password from step 1
-supabase db push                        # applies supabase/migrations to the hosted database
+supabase login                                   # (you) opens the browser once
+supabase link --project-ref <your-ref>           # replace <your-ref> with the ref from step 1
+supabase db push --remote --dry-run              # lists what would change, changes nothing
+supabase db push --remote                        # applies new migrations, after you confirm
 ```
 
-Run `supabase db push` again whenever a merged PR adds a migration.
+`--remote` matters: without it, Supabase CLI 3.x pushes to your local database instead.
+
+When a PR adds a migration, push it after the PR is approved and before it is merged (see "Migration routine" in `CLAUDE.md`). When a PR changes `supabase/seed.sql`, add `--include-seed`. The seed file is written to be safe to run more than once.
 
 ## 4. Vercel (you)
 

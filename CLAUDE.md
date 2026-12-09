@@ -2,7 +2,7 @@
 
 A "Tinder for recipes" PWA for couples and small groups. The full brief is [docs/BRIEF.md](docs/BRIEF.md): read it before starting a phase. Work one phase at a time (brief section 15) and stop at the end of each phase for Joe.
 
-**Current phase: 0 (foundations).**
+**Current phase: 1 (recipes).** Phase 0 (foundations) is done.
 
 @AGENTS.md
 
@@ -35,6 +35,7 @@ Not allowed: a separate backend server, an ORM, Redux or other global state libr
 | Database tests (pgTAP)    | `pnpm db:test` (files in `supabase/tests/database/`)              |
 | New migration             | `pnpm db:migration <name>`                                        |
 | Regenerate DB types       | `pnpm db:types` (after every migration; CI fails if out of date)  |
+| Push to hosted database   | `supabase db push --remote` (only with Joe's OK; see below)       |
 
 Local Supabase runs in Docker (OrbStack). Config is `supabase/config.jsonc` (CLI 3.x uses JSONC, not TOML). Studio: http://127.0.0.1:54323. Emails, including sign-in codes, land in Mailpit: http://127.0.0.1:54324.
 
@@ -43,7 +44,7 @@ Local Supabase runs in Docker (OrbStack). Config is `supabase/config.jsonc` (CLI
 - Email one-time codes only (`signInWithOtp` then `verifyOtp` with `type: "email"`), never magic links: an installed iOS web app has storage separate from Safari.
 - `src/proxy.ts` refreshes the session on every request and redirects signed-out visitors. Routes are private unless listed in `src/lib/auth/paths.ts`.
 - On the server, check the user with `supabase.auth.getClaims()`, never `getSession()`.
-- Signed-in users with `profiles.onboarded_at` null must be sent to `/onboarding`. Every private page checks this with `getProfile` and `isOnboarded` from `src/lib/profiles/queries.ts` (only `/` so far).
+- Every private page starts with `requireOnboardedUser()` from `src/lib/auth/require-user.ts`: it redirects signed-out users to `/sign-in` and users without a name to `/onboarding`, and returns the Supabase client for that user. (`/` is public, so it does the same checks inline.)
 
 ## PWA
 
@@ -68,6 +69,10 @@ Environment note for agents: Node is managed by `fnm`, which only hooks into int
 
 - **Claude drafts, Joe reviews** all SQL (RLS policies, `get_deck`, the match trigger, `lock_session`). Describe the approach and write the pgTAP tests before the SQL. Joe originally planned to write the Phase 0 `profiles` SQL himself, then handed it to Claude (tests first, same as everything else).
 - `security definer` functions always `set search_path = ''` and check membership explicitly.
+
+### Migration routine
+
+Vercel deploys `main` as soon as a PR merges, and preview deployments share the production database. For a PR with a migration: CI green, Joe approves, then (with Joe's OK) `supabase db push --remote` (plus `--include-seed` if `supabase/seed.sql` changed), then merge. Migrations must only add things, so the code already live keeps working in between.
 
 ## Product constraints
 
