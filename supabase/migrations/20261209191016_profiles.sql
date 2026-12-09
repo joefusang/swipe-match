@@ -1,0 +1,43 @@
+-- profiles: one row per person, holding what other group members are allowed to see.
+--
+-- JOE WRITES THIS MIGRATION. The tests come first: supabase/tests/database/profiles.test.sql.
+-- Loop: edit this file, then `pnpm db:reset && pnpm db:test`, until every test passes.
+-- (db:reset rebuilds the local database from all migrations, so this file re-runs each time.)
+--
+-- ---------------------------------------------------------------------------------------------
+-- Spec
+-- ---------------------------------------------------------------------------------------------
+--
+-- 1. Table public.profiles
+--      id            uuid, primary key, references auth.users (id) on delete cascade
+--      display_name  text not null. Must be 1 to 40 characters after trimming leading and
+--                    trailing spaces. Use a named check constraint, e.g. profiles_display_name_length.
+--      onboarded_at  timestamptz, null until the person finishes onboarding
+--      created_at    timestamptz not null default now()
+--
+-- 2. Signup trigger
+--      Function public.handle_new_user() returns trigger
+--        - security definer: it runs inside Supabase Auth's insert into auth.users, and must be
+--          able to write to public.profiles whoever is signing up.
+--        - set search_path = '': stops anyone hijacking it with a look-alike table in another
+--          schema. Every name inside must then be schema-qualified (public.profiles).
+--        - inserts (new.id, placeholder name). The placeholder is the part of new.email before
+--          the @, cut to 40 characters so it always passes the check constraint. Onboarding
+--          replaces it with a real name.
+--      Trigger on_auth_user_created: after insert on auth.users, for each row.
+--
+-- 3. Permissions, in two layers
+--      Grants decide which commands a role may run on the table at all. Supabase grants every
+--      new public table to anon and authenticated by default, so start by revoking:
+--        - anon: nothing.
+--        - authenticated: select, and update of (display_name, onboarded_at) only.
+--          No insert (only the trigger creates profiles) and no delete (deleting the auth user
+--          cascades). A column list on the update grant is what stops users changing id or
+--          created_at.
+--      Row Level Security decides which rows those commands can touch:
+--        - enable row level security
+--        - select: own row only. Phase 2 widens this to people who share a group.
+--        - update: own row only, in both `using` (rows you may target) and `with check`
+--          (what the row may look like afterwards).
+--      Tip: write `(select auth.uid()) = id` rather than `auth.uid() = id`. The sub-select lets
+--      Postgres work out auth.uid() once per query instead of once per row.

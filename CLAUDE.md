@@ -32,6 +32,8 @@ Not allowed: a separate backend server, an ORM, Redux or other global state libr
 | Production build          | `pnpm build`                                                      |
 | Local Supabase            | `pnpm db:start`, `pnpm db:stop`, `pnpm db:status`                 |
 | Rebuild local database    | `pnpm db:reset` (re-runs every migration and the seed)            |
+| Database tests (pgTAP)    | `pnpm db:test` (files in `supabase/tests/database/`)              |
+| New migration             | `pnpm db:migration <name>`                                        |
 
 Local Supabase runs in Docker (OrbStack). Config is `supabase/config.jsonc` (CLI 3.x uses JSONC, not TOML). Studio: http://127.0.0.1:54323. Emails, including sign-in codes, land in Mailpit: http://127.0.0.1:54324.
 

@@ -41,3 +41,18 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+
+  db:
+    name: Database tests (pgTAP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Pinned to the version used locally, so CI and laptops run the same Postgres images.
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.5.0
+
+      # Starts only Postgres (in Docker on the runner) and applies every migration.
+      - run: supabase db start
+      - run: supabase test db
