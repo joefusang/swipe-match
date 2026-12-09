@@ -54,6 +54,7 @@ const KEYWORDS: Record<string, Rule> = {
   orange: { aisle: "fruit_veg" },
   apple: { aisle: "fruit_veg" },
   banana: { aisle: "fruit_veg" },
+  apricot: { aisle: "fruit_veg" },
   coriander: { aisle: "fruit_veg" },
   parsley: { aisle: "fruit_veg" },
   basil: { aisle: "fruit_veg" },
@@ -62,6 +63,8 @@ const KEYWORDS: Record<string, Rule> = {
   chive: { aisle: "fruit_veg" },
   thyme: { aisle: "fruit_veg" },
   rosemary: { aisle: "fruit_veg" },
+  tarragon: { aisle: "fruit_veg" },
+  sage: { aisle: "fruit_veg" },
   lemongrass: { aisle: "fruit_veg" },
 
   // Meat and fish
@@ -91,6 +94,7 @@ const KEYWORDS: Record<string, Rule> = {
   mozzarella: { aisle: "dairy_eggs" },
   feta: { aisle: "dairy_eggs" },
   halloumi: { aisle: "dairy_eggs" },
+  paneer: { aisle: "dairy_eggs" },
   cream: { aisle: "dairy_eggs" },
   "creme fraiche": { aisle: "dairy_eggs" },
   "soured cream": { aisle: "dairy_eggs" },
@@ -140,6 +144,7 @@ const KEYWORDS: Record<string, Rule> = {
   pesto: { aisle: "tins_jars" },
   "curry paste": { aisle: "tins_jars" },
   harissa: { aisle: "tins_jars" },
+  "jerk paste": { aisle: "tins_jars" },
   tahini: { aisle: "tins_jars" },
   "peanut butter": { aisle: "tins_jars" },
   honey: { aisle: "tins_jars" },
@@ -152,6 +157,12 @@ const KEYWORDS: Record<string, Rule> = {
   penne: { aisle: "dry_goods" },
   fusilli: { aisle: "dry_goods" },
   linguine: { aisle: "dry_goods" },
+  tagliatelle: { aisle: "dry_goods" },
+  pappardelle: { aisle: "dry_goods" },
+  rigatoni: { aisle: "dry_goods" },
+  macaroni: { aisle: "dry_goods" },
+  lasagne: { aisle: "dry_goods" },
+  orzo: { aisle: "dry_goods" },
   noodle: { aisle: "dry_goods" },
   "egg noodle": { aisle: "dry_goods" },
   "rice noodle": { aisle: "dry_goods" },
@@ -182,6 +193,9 @@ const KEYWORDS: Record<string, Rule> = {
   walnut: { aisle: "dry_goods" },
   "pine nut": { aisle: "dry_goods" },
   raisin: { aisle: "dry_goods" },
+  "dried apricot": { aisle: "dry_goods" },
+  "dried fruit": { aisle: "dry_goods" },
+  cocoa: { aisle: "dry_goods" },
   chocolate: { aisle: "dry_goods" },
 
   // Herbs and spices (dried)
@@ -209,6 +223,12 @@ const KEYWORDS: Record<string, Rule> = {
   "ground coriander": { aisle: "herbs_spices" },
   "coriander seed": { aisle: "herbs_spices" },
   "garlic powder": { aisle: "herbs_spices" },
+  allspice: { aisle: "herbs_spices" },
+  cayenne: { aisle: "herbs_spices" },
+  "ground cloves": { aisle: "herbs_spices" },
+  "fennel seed": { aisle: "herbs_spices" },
+  "mustard seed": { aisle: "herbs_spices" },
+  "jerk seasoning": { aisle: "herbs_spices" },
 
   // Oils and sauces
   oil: { aisle: "oils_sauces", pantry: true },
