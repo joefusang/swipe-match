@@ -43,6 +43,13 @@ Local Supabase runs in Docker (OrbStack). Config is `supabase/config.jsonc` (CLI
 - `src/proxy.ts` refreshes the session on every request and redirects signed-out visitors. Routes are private unless listed in `src/lib/auth/paths.ts`.
 - On the server, check the user with `supabase.auth.getClaims()`, never `getSession()`.
 
+## PWA
+
+- Manifest: `src/app/manifest.ts`. Icons are generated in code with `next/og` (`src/app/icon.tsx`, `src/app/apple-icon.tsx`, art in `src/components/app-icon-art.tsx`). The proxy matcher must keep skipping `manifest.webmanifest`, `icon` and `apple-icon`.
+- `viewport-fit=cover` plus the `safe-area` utility (globals.css) on `<body>`. Use `dvh`, never `vh`.
+- Status bar style is `default`: `black-translucent` always draws white status bar text, which vanishes on a light page.
+- No service worker yet (offline support is a later phase). iOS installs without one.
+
 Environment note for agents: Node is managed by `fnm`, which only hooks into interactive shells. In a non-interactive shell, run `export PATH="$HOME/.local/share/fnm/aliases/default/bin:$PATH"` first.
 
 ## Conventions

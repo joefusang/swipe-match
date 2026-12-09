@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InstallHint } from "@/components/install-hint";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./sign-in/actions";
@@ -19,6 +20,8 @@ export default async function Home() {
             Swipe through recipes together. When you all like the same one, it&apos;s a match.
           </p>
         </div>
+        {/* Install first, then sign in inside the installed app (it has its own cookies). */}
+        <InstallHint />
         <Button asChild className="h-12 text-base">
           <Link href="/sign-in">Sign in</Link>
         </Button>
@@ -33,6 +36,7 @@ export default async function Home() {
         <h1 className="text-3xl font-semibold tracking-tight">Swipe Match</h1>
         <p className="text-muted-foreground">Signed in as {claims.email}</p>
       </div>
+      <InstallHint />
       <form action={signOut}>
         <Button type="submit" variant="outline" className="h-12 w-full text-base">
           Sign out
