@@ -21,6 +21,10 @@ describe("guessAisle", () => {
     ["soy sauce", "oils_sauces"],
     ["frozen peas", "frozen"],
     ["white wine", "drinks"],
+    ["orzo", "dry_goods"],
+    ["paneer", "dairy_eggs"],
+    ["ground allspice", "herbs_spices"],
+    ["cocoa powder", "dry_goods"],
     ["something unheard of", "other"],
   ] as const)("%s is in %s", (name, aisle) => {
     expect(guessAisle(name).aisle).toBe(aisle);
@@ -40,6 +44,11 @@ describe("guessAisle", () => {
     ["ground ginger", "herbs_spices"],
     ["olive oil", "oils_sauces"],
     ["sun-dried tomatoes", "tins_jars"],
+    ["dried apricots", "dry_goods"],
+    ["apricots", "fruit_veg"],
+    ["mustard seeds", "herbs_spices"],
+    ["jerk paste", "tins_jars"],
+    ["jerk seasoning", "herbs_spices"],
   ] as const)("the more specific match wins: %s is in %s", (name, aisle) => {
     expect(guessAisle(name).aisle).toBe(aisle);
   });

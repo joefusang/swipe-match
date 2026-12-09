@@ -1,4 +1,4 @@
-import { parseIngredient, type UnitOfMeasureDefinitions } from "parse-ingredient";
+import { parseIngredient, unitsOfMeasure, type UnitOfMeasureDefinitions } from "parse-ingredient";
 import type { Unit } from "@/lib/vocab";
 
 /**
@@ -20,10 +20,21 @@ export type ParsedIngredient = {
 // numbers, fractions (½, 1 1/2), ranges (2-3, 2 to 3) and a long list of units. This file adapts
 // its output to our columns and adds the British habits it does not know about.
 
-/** "can" is built in; "tin" is not. */
+/**
+ * The library knows US spellings only ("liter", "can"), so British ones are added here. Spreading
+ * the built-in definition keeps everything else about the unit as the library has it.
+ */
 const EXTRA_UNITS: UnitOfMeasureDefinitions = {
   tin: { short: "tin", plural: "tins", alternates: [] },
+  liter: withSpellings("liter", "litre", "litres"),
+  milliliter: withSpellings("milliliter", "millilitre", "millilitres"),
+  deciliter: withSpellings("deciliter", "decilitre", "decilitres"),
 };
+
+function withSpellings(id: keyof typeof unitsOfMeasure, ...spellings: string[]) {
+  const unit = unitsOfMeasure[id];
+  return { ...unit, alternates: [...(unit.alternates ?? []), ...spellings] };
+}
 
 /**
  * The library's unit ids mapped onto our list (src/lib/vocab.ts). `factor` converts imperial
