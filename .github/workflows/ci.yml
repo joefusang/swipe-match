@@ -63,6 +63,16 @@ jobs:
 
       # Starts only Postgres (in Docker on the runner) and applies every migration.
       - run: supabase db start
+
+      # Loads supabase/seed.sql twice. The second run proves it is safe to re-run, which the hosted
+      # database relies on (it gets the whole file again whenever the seed changes). The tests then
+      # run with seed data present, as they do locally.
+      - name: Seed loads, and loads again
+        run: |
+          for run in first second; do
+            docker exec -i supabase_db_swipe-match psql -U postgres -q -v ON_ERROR_STOP=1 < supabase/seed.sql
+          done
+
       - run: supabase test db
 
       # src/types/database.ts is generated from the database. If a migration changed the schema
