@@ -53,7 +53,7 @@ Local Supabase runs in Docker (OrbStack). Config is `supabase/config.jsonc` (CLI
 - Status bar style is `default`: `black-translucent` always draws white status bar text, which vanishes on a light page.
 - No service worker yet (offline support is a later phase). iOS installs without one.
 
-Environment note for agents: Node is managed by `fnm`, which only hooks into interactive shells. In a non-interactive shell, run `export PATH="$HOME/.local/share/fnm/aliases/default/bin:$PATH"` first.
+Environment note for agents: Node is managed by `fnm`, which only hooks into interactive shells. In a non-interactive shell, run `export PATH="$HOME/.local/share/fnm/aliases/default/bin:$PATH"` first. Also, `supabase migration new <name>` reads SQL from stdin when it is not in a terminal, so run it as `supabase migration new <name> </dev/null` or it waits forever.
 
 ## Conventions
 

@@ -25,12 +25,139 @@ export type Database = {
         };
         Relationships: [];
       };
+      recipe_ingredients: {
+        Row: {
+          aisle: string;
+          id: string;
+          is_pantry_staple: boolean;
+          name: string;
+          note: string | null;
+          position: number;
+          quantity: number | null;
+          quantity_max: number | null;
+          raw_text: string;
+          recipe_id: string;
+          unit: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          aisle?: string;
+          id?: string;
+          is_pantry_staple?: boolean;
+          name: string;
+          note?: string | null;
+          position: number;
+          quantity?: number | null;
+          quantity_max?: number | null;
+          raw_text: string;
+          recipe_id: string;
+          unit?: string | null;
+        };
+        Update: {
+          aisle?: string;
+          id?: string;
+          is_pantry_staple?: boolean;
+          name?: string;
+          note?: string | null;
+          position?: number;
+          quantity?: number | null;
+          quantity_max?: number | null;
+          raw_text?: string;
+          recipe_id?: string;
+          unit?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      recipes: {
+        Row: {
+          cook_minutes: number | null;
+          created_at: string;
+          cuisine: string | null;
+          description: string | null;
+          diet_tags: string[];
+          id: string;
+          image_url: string | null;
+          instructions: string[];
+          main_protein: string | null;
+          owner_id: string | null;
+          prep_minutes: number | null;
+          servings: number;
+          source_name: string | null;
+          source_url: string | null;
+          title: string;
+          total_minutes: number | null;
+          updated_at: string;
+          visibility: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cook_minutes?: number | null;
+          created_at?: string;
+          cuisine?: string | null;
+          description?: string | null;
+          diet_tags?: string[];
+          id?: string;
+          image_url?: string | null;
+          instructions?: string[];
+          main_protein?: string | null;
+          owner_id?: string | null;
+          prep_minutes?: number | null;
+          servings: number;
+          source_name?: string | null;
+          source_url?: string | null;
+          title: string;
+          total_minutes?: number | null;
+          updated_at?: string;
+          visibility?: string;
+        };
+        Update: {
+          cook_minutes?: number | null;
+          created_at?: string;
+          cuisine?: string | null;
+          description?: string | null;
+          diet_tags?: string[];
+          id?: string;
+          image_url?: string | null;
+          instructions?: string[];
+          main_protein?: string | null;
+          owner_id?: string | null;
+          prep_minutes?: number | null;
+          servings?: number;
+          source_name?: string | null;
+          source_url?: string | null;
+          title?: string;
+          total_minutes?: number | null;
+          updated_at?: string;
+          visibility?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipes_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      save_recipe: {
+        Args: { p_ingredients: Json; p_recipe: Json; p_recipe_id?: string };
+        Returns: string;
+      };
+      steps_within_limits: { Args: { steps: string[] }; Returns: boolean };
     };
     Enums: {
       [_ in never]: never;
