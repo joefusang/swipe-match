@@ -9,3 +9,5 @@ next-env.d.ts
 docs/BRIEF.md
 # Supabase CLI state for the linked project (gitignored in supabase/.gitignore)
 supabase/.temp/
+# Hand-written test pages, some deliberately malformed; keep them exactly as written
+tests/fixtures/

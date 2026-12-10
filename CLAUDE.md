@@ -83,5 +83,6 @@ Vercel deploys `main` as soon as a PR merges, and preview deployments share the 
 
 - [0001: PWA, not native](docs/decisions/0001-pwa-not-native.md)
 - [0002: Supabase, with Gmail SMTP for auth emails](docs/decisions/0002-supabase.md)
+- [0003: Importing recipes from a link](docs/decisions/0003-recipe-import.md)
 - Cache Components are off: almost every page is per-user and reads auth cookies, so caching rules add complexity with no benefit yet.
 - Supabase project and Vercel functions both in London.

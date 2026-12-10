@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Hand-written fixture: a single Recipe at the top level, HowToStep instructions. -->
+<html>
+  <head>
+    <meta property="og:site_name" content="Example Kitchen" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Recipe",
+        "name": "Lemon and herb roast chicken",
+        "description": "A simple Sunday roast.",
+        "image": "https://images.example.com/roast-chicken.jpg",
+        "recipeYield": "Serves 4",
+        "prepTime": "PT15M",
+        "cookTime": "PT1H20M",
+        "totalTime": "PT1H35M",
+        "recipeCuisine": "British",
+        "recipeCategory": "Main course",
+        "keywords": "roast, sunday lunch",
+        "recipeIngredient": [
+          "1.6kg whole chicken",
+          "1 lemon, halved",
+          "4 garlic cloves, bashed",
+          "2 tbsp olive oil",
+          "Small bunch of thyme"
+        ],
+        "recipeInstructions": [
+          { "@type": "HowToStep", "text": "Heat the oven to 200C/180C fan/gas 6." },
+          {
+            "@type": "HowToStep",
+            "text": "Stuff the chicken with the lemon, garlic and thyme, then rub with the oil and season."
+          },
+          {
+            "@type": "HowToStep",
+            "text": "Roast for 1 hr 20 mins, then rest for 15 mins before carving."
+          }
+        ],
+        "publisher": { "@type": "Organization", "name": "Example Kitchen" }
+      }
+    </script>
+  </head>
+  <body>
+    <h1>Lemon and herb roast chicken</h1>
+  </body>
+</html>

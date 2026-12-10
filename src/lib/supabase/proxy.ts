@@ -54,6 +54,16 @@ export async function updateSession(request: NextRequest) {
   const isSignedIn = Boolean(data?.claims);
   const { pathname, search } = request.nextUrl;
 
+  if (!isSignedIn && pathname.startsWith("/api/")) {
+    // Code calling an API wants an answer it can read, not a redirect to the sign-in page.
+    return copySession(
+      response,
+      NextResponse.json(
+        { status: "error", code: "unauthenticated", message: "Sign in again, then try once more." },
+        { status: 401 },
+      ),
+    );
+  }
   if (!isSignedIn && !isPublicPath(pathname)) {
     // Remember where they were going so sign-in can send them back there.
     return redirectKeepingSession(request, response, SIGN_IN_PATH, { next: pathname + search });
@@ -80,13 +90,20 @@ function redirectKeepingSession(
   url.pathname = pathname;
   url.search = new URLSearchParams(params).toString();
 
-  const redirect = NextResponse.redirect(url);
+  return copySession(from, NextResponse.redirect(url));
+}
+
+/**
+ * A redirect or an error is a brand-new response, so copy across the refreshed cookies and the
+ * no-cache headers from `from`.
+ */
+function copySession(from: NextResponse, to: NextResponse) {
   for (const cookie of from.cookies.getAll()) {
-    redirect.cookies.set(cookie);
+    to.cookies.set(cookie);
   }
   for (const header of ["cache-control", "expires", "pragma"]) {
     const value = from.headers.get(header);
-    if (value) redirect.headers.set(header, value);
+    if (value) to.headers.set(header, value);
   }
-  return redirect;
+  return to;
 }

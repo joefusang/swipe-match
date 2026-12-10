@@ -1,9 +1,8 @@
 import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { RecipeForm } from "@/components/recipes/recipe-form";
+import { AddRecipe } from "@/components/recipes/add-recipe";
 import { requireOnboardedUser } from "@/lib/auth/require-user";
-import { EMPTY_RECIPE_FORM } from "@/lib/recipes/form";
 
 export const metadata: Metadata = { title: "Add a recipe" };
 
@@ -22,11 +21,10 @@ export default async function NewRecipePage() {
         </Link>
         <h1 className="text-3xl font-semibold tracking-tight">Add a recipe</h1>
         <p className="text-muted-foreground">
-          Type it in, or paste the ingredients and method from somewhere else. Only you can see the
-          recipes you add.
+          Paste a link to a recipe, or type it in. Only you can see the recipes you add.
         </p>
       </div>
-      <RecipeForm initialValues={EMPTY_RECIPE_FORM} submitLabel="Save recipe" />
+      <AddRecipe />
     </main>
   );
 }

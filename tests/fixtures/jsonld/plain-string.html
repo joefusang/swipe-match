@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Hand-written fixture: nodes in a top-level array, the method as one HTML string, and
+     HTML entities (some encoded twice) in the title and ingredients. -->
+<html>
+  <head>
+    <script type="application/ld+json">
+      [
+        { "@context": "https://schema.org", "@type": "WebSite", "name": "Home Cook" },
+        {
+          "@context": "https://schema.org",
+          "@type": "Recipe",
+          "name": "Mum&amp;#39;s tomato &amp; basil pasta",
+          "description": "<p>Ready in <strong>20 minutes</strong>.</p>",
+          "recipeYield": "2",
+          "totalTime": "PT20M",
+          "recipeCuisine": "Italian",
+          "recipeIngredient": [
+            "200g spaghetti",
+            "&frac12; tsp chilli flakes",
+            "<a href=\"/basil\">Basil</a>, torn"
+          ],
+          "recipeInstructions": "<p>Cook the pasta.</p><p>Warm the chilli in oil, add the tomatoes and simmer.</p><p>Toss together with the basil.</p>"
+        }
+      ]
+    </script>
+  </head>
+  <body></body>
+</html>

@@ -232,7 +232,7 @@ Exclude recipes this user has already swiped in this session, then order:
 
 Include a `boosted boolean` column in the result so the client can log it.
 
-Why (put this reasoning in ADR 0003 and the README; it is a good interview talking point): if each person independently likes about 1 in 4 recipes, a shared random order produces a joint like about once every 16 cards. Showing a partner's likes first means the second person mostly judges cards someone already liked, so a match can come roughly every 4 cards. The deterministic shuffle means everyone shares the same base order, and decks are reproducible for testing and debugging. Boosting does hint that a card was liked by someone; that is acceptable for the PoC, and the ordering strategy is a natural experiment for later (section 10).
+Why (put this reasoning in ADR 0004 and the README; it is a good interview talking point): if each person independently likes about 1 in 4 recipes, a shared random order produces a joint like about once every 16 cards. Showing a partner's likes first means the second person mostly judges cards someone already liked, so a match can come roughly every 4 cards. The deterministic shuffle means everyone shares the same base order, and decks are reproducible for testing and debugging. Boosting does hint that a card was liked by someone; that is acceptable for the PoC, and the ordering strategy is a natural experiment for later (section 10).
 
 Client behaviour: fetch 20 cards at a time, fetch the next page when 5 remain, and preload the next two images.
 
@@ -240,7 +240,7 @@ Client behaviour: fetch 20 cards at a time, fetch the next page when 5 remain, a
 
 On insert of a `like`: count likes for `(session_id, recipe_id)`. If the count reaches `sessions.match_threshold`, insert into `matches` with `on conflict do nothing`.
 
-**Race condition to handle:** if two members like the same card at the same instant, each transaction can count only its own uncommitted row and both miss the match. Before counting, take a transaction-level advisory lock keyed on the pair, for example `pg_advisory_xact_lock(hashtextextended(new.session_id::text || new.recipe_id::text, 0))`. Document why in a comment. Add an integration test that fires two likes concurrently from two clients if feasible; at minimum, explain the reasoning in ADR 0003.
+**Race condition to handle:** if two members like the same card at the same instant, each transaction can count only its own uncommitted row and both miss the match. Before counting, take a transaction-level advisory lock keyed on the pair, for example `pg_advisory_xact_lock(hashtextextended(new.session_id::text || new.recipe_id::text, 0))`. Document why in a comment. Add an integration test that fires two likes concurrently from two clients if feasible; at minimum, explain the reasoning in ADR 0004.
 
 ### Thresholds
 
@@ -454,7 +454,7 @@ Later additions: `analytics/` (dbt) and possibly `apps/` if a native app arrives
 - `groups`, `group_members`, helper functions, `create_group`, `join_group`, invite code and link flow, RLS and tests
 - `sessions` with filters and threshold; `get_deck`; the swipe card; the swipe trigger with the advisory lock; realtime match overlay; matches tray; deck exhaustion with near misses; presence
 - `events` table, `track()` helper, and the section 10 events for everything built so far (including recipe import)
-- ADR 0003 (deck ordering and match rule)
+- ADR 0004 (deck ordering and match rule)
 - Playwright test with two browser contexts: both users swipe and both see the match
 
 **Done when:** Joe and his partner, on two iPhones in the same group, can start a session, swipe, and both see the match within a couple of seconds.
