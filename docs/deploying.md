@@ -60,7 +60,9 @@ When a PR adds a migration, push it after the PR is approved and before it is me
 
 ## 5. Point Supabase at the live URL (you)
 
-In Supabase, **Authentication, URL Configuration**, set **Site URL** to the production URL, for example `https://swipe-match.vercel.app`. Codes don't use redirect links, but Supabase uses the Site URL in emails and as its default redirect.
+First find the production URL: in Vercel, open the project and look under **Settings, Domains**. It has the form `https://<name>.vercel.app`. Copy it from there rather than guessing from the project name: if that name was already taken on Vercel, the address that matches it belongs to someone else's app.
+
+In Supabase, **Authentication, URL Configuration**, set **Site URL** to that production URL. Codes don't use redirect links, but Supabase uses the Site URL in emails and as its default redirect.
 
 ## 6. Check it on an iPhone (you)
 
