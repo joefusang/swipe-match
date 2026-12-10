@@ -121,6 +121,11 @@ export async function getFilterOptions(
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Whether the text could be a recipe id. Postgres rejects anything else with an error. */
+export function isRecipeId(id: string): boolean {
+  return UUID.test(id);
+}
+
 /**
  * One recipe, or null if it does not exist or you may not see it. Those two cases look the same
  * on purpose, so the app never confirms that someone else's private recipe exists.
@@ -130,8 +135,8 @@ export async function getRecipe(
   id: string,
   userId: string,
 ): Promise<RecipeDetail | null> {
-  // Postgres rejects a malformed uuid with an error, so treat it as "not found" before asking.
-  if (!UUID.test(id)) return null;
+  // A malformed id would be an error from Postgres, so treat it as "not found" before asking.
+  if (!isRecipeId(id)) return null;
 
   const { data, error } = await supabase
     .from("recipes")

@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
@@ -34,7 +34,16 @@ export default async function RecipesPage({ searchParams }: PageProps<"/recipes"
           <ChevronLeft aria-hidden className="size-4" />
           Home
         </Link>
-        <h1 className="text-3xl font-semibold tracking-tight">Recipes</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-3xl font-semibold tracking-tight">Recipes</h1>
+          <Button asChild className="h-10 px-4">
+            {/* Screen readers hear the fuller "Add a recipe"; it still contains the visible word. */}
+            <Link href="/recipes/new" aria-label="Add a recipe">
+              <Plus aria-hidden />
+              Add
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* A GET form: submitting it navigates to /recipes?q=... next/form does that without a

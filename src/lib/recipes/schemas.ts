@@ -49,53 +49,80 @@ function optionalChoice<const T extends readonly [string, ...string[]]>(values: 
   );
 }
 
+// The messages here are shown against the whole ingredients box, so they describe the line.
 export const ingredientSchema = z.object({
-  raw_text: z.string().trim().min(1).max(500),
+  raw_text: z
+    .string()
+    .trim()
+    .min(1)
+    .max(500, { error: "Keep each ingredient line to 500 characters or fewer." }),
   quantity: z.number().min(0).nullable(),
   quantity_max: z.number().min(0).nullable(),
   unit: z.enum(UNITS).nullable(),
-  name: z.string().trim().min(1).max(200),
-  note: z.string().trim().max(500).nullable(),
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(200, { error: "One of the ingredient names is too long. Try splitting the line." }),
+  note: z
+    .string()
+    .trim()
+    .max(500, { error: "Keep each ingredient line to 500 characters or fewer." })
+    .nullable(),
   aisle: z.enum(AISLES),
   is_pantry_staple: z.boolean(),
 });
 export type Ingredient = z.infer<typeof ingredientSchema>;
 
-export const recipeDraftSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(1, { error: "Give the recipe a title." })
-    .max(200, { error: "Keep the title to 200 characters or fewer." }),
-  description: optionalText(2000, "Keep the description to 2,000 characters or fewer."),
-  image_url: optionalUrl("The image link"),
-  source_url: optionalUrl("The source link"),
-  source_name: optionalText(200, "The source name is too long."),
-  servings: z.preprocess(
-    (value) => (value === "" || value === null ? undefined : Number(value)),
-    z
-      .number({ error: "Enter how many people it serves." })
-      .int({ error: "Servings must be a whole number." })
-      .min(1, { error: "It needs to serve at least 1." })
-      .max(100, { error: "Servings must be 100 or fewer." }),
-  ),
-  prep_minutes: optionalMinutes("Prep time"),
-  cook_minutes: optionalMinutes("Cooking time"),
-  total_minutes: optionalMinutes("Total time"),
-  cuisine: optionalChoice(CUISINES),
-  main_protein: optionalChoice(MAIN_PROTEINS),
-  // A Set removes duplicates if the same tag arrives twice.
-  diet_tags: z.array(z.enum(DIET_TAGS)).transform((tags) => [...new Set(tags)]),
-  instructions: z
-    .array(z.string().trim().min(1).max(2000, { error: "One of the steps is very long." }))
-    .min(1, { error: "Add at least one step." })
-    .max(100, { error: "That's more than 100 steps." }),
-  ingredients: z
-    .array(ingredientSchema)
-    .min(1, { error: "Add at least one ingredient." })
-    .max(100, { error: "That's more than 100 ingredients." }),
-});
+export const recipeDraftSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(1, { error: "Give the recipe a title." })
+      .max(200, { error: "Keep the title to 200 characters or fewer." }),
+    description: optionalText(2000, "Keep the description to 2,000 characters or fewer."),
+    image_url: optionalUrl("The image link"),
+    source_url: optionalUrl("The source link"),
+    source_name: optionalText(200, "The source name is too long."),
+    servings: z.preprocess(
+      (value) => (value === "" || value === null ? undefined : Number(value)),
+      z
+        .number({ error: "Enter how many people it serves." })
+        .int({ error: "Servings must be a whole number." })
+        .min(1, { error: "It needs to serve at least 1." })
+        .max(100, { error: "Servings must be 100 or fewer." }),
+    ),
+    prep_minutes: optionalMinutes("Prep time"),
+    cook_minutes: optionalMinutes("Cooking time"),
+    total_minutes: optionalMinutes("Total time"),
+    cuisine: optionalChoice(CUISINES),
+    main_protein: optionalChoice(MAIN_PROTEINS),
+    // A Set removes duplicates if the same tag arrives twice.
+    diet_tags: z.array(z.enum(DIET_TAGS)).transform((tags) => [...new Set(tags)]),
+    instructions: z
+      .array(z.string().trim().min(1).max(2000, { error: "One of the steps is very long." }))
+      .min(1, { error: "Add at least one step." })
+      .max(100, { error: "That's more than 100 steps." }),
+    ingredients: z
+      .array(ingredientSchema)
+      .min(1, { error: "Add at least one ingredient." })
+      .max(100, { error: "That's more than 100 ingredients." }),
+  })
+  // Recipes often give prep and cook times but no total. The total is what the library's time
+  // filters use, so work it out rather than leave the recipe out of them.
+  .transform((draft) => ({
+    ...draft,
+    total_minutes: draft.total_minutes ?? totalFrom(draft.prep_minutes, draft.cook_minutes),
+  }));
 export type RecipeDraft = z.infer<typeof recipeDraftSchema>;
+
+/** Prep plus cook, or null if neither is known or the sum is over a day (the database's limit). */
+function totalFrom(prep: number | null, cook: number | null): number | null {
+  if (prep === null && cook === null) return null;
+  const total = (prep ?? 0) + (cook ?? 0);
+  return total <= 1440 ? total : null;
+}
 
 /**
  * An ingredient list typed or pasted one per line, understood and given a shop section.
