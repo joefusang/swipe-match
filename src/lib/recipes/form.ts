@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import { z } from "zod";
 import type { RecipeDetail } from "@/lib/recipes/queries";
 import { ingredientsFromText, stepsFromText } from "@/lib/recipes/schemas";
 
@@ -128,3 +128,43 @@ export function fieldErrorsFrom(error: z.ZodError): Partial<Record<RecipeFormFie
   }
   return errors;
 }
+
+/** Every field, in the order the form shows them. */
+export const RECIPE_FORM_FIELDS = [
+  "title",
+  "description",
+  "servings",
+  "prep_minutes",
+  "cook_minutes",
+  "total_minutes",
+  "cuisine",
+  "main_protein",
+  "diet_tags",
+  "ingredients",
+  "instructions",
+  "image_url",
+  "source_url",
+  "source_name",
+] as const satisfies readonly RecipeFormField[];
+
+/**
+ * The form's values as they cross a boundary (the import route's answer, read in the browser).
+ * Only the shape is checked here; the save action checks the content.
+ */
+export const recipeFormValuesSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  servings: z.string(),
+  prep_minutes: z.string(),
+  cook_minutes: z.string(),
+  total_minutes: z.string(),
+  cuisine: z.string(),
+  main_protein: z.string(),
+  diet_tags: z.array(z.string()),
+  ingredients: z.string(),
+  instructions: z.string(),
+  image_url: z.string(),
+  source_url: z.string(),
+  source_name: z.string(),
+}) satisfies z.ZodType<RecipeFormValues>;

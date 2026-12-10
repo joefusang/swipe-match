@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- Hand-written fixture: "@type" as an array, steps grouped in HowToSections, a relative
+     image link inside an ImageObject, and a yield range. -->
+<html>
+  <head>
+    <meta property="og:site_name" content="Tart Club" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["Recipe"],
+        "name": "Leek and cheddar tart",
+        "image": [{ "@type": "ImageObject", "url": "/images/tart.jpg" }],
+        "recipeYield": "6 to 8",
+        "prepTime": "PT30M",
+        "cookTime": "PT45M",
+        "totalTime": "PT1H15M",
+        "keywords": "vegetarian, picnic",
+        "recipeIngredient": [
+          "250g shortcrust pastry",
+          "3 leeks, sliced",
+          "150g mature cheddar, grated",
+          "3 eggs",
+          "200ml double cream"
+        ],
+        "recipeInstructions": [
+          {
+            "@type": "HowToSection",
+            "name": "For the pastry",
+            "itemListElement": [
+              {
+                "@type": "HowToStep",
+                "text": "Line a 23cm tin with the pastry and chill for 20 mins."
+              },
+              { "@type": "HowToStep", "text": "Bake blind for 15 mins." }
+            ]
+          },
+          {
+            "@type": "HowToSection",
+            "name": "For the filling",
+            "itemListElement": [
+              { "@type": "HowToStep", "text": "Soften the leeks in a little butter." },
+              {
+                "@type": "HowToStep",
+                "text": "Beat the eggs and cream, stir in the leeks and cheese, pour into the case and bake for 30 mins."
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body></body>
+</html>

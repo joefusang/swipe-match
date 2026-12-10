@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- Hand-written fixture: an @graph (as SEO plugins write it), with the image and publisher
+     given as references to other nodes, plain-string steps, and no total time. -->
+<html>
+  <head>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://pantry.example/chickpea-curry/",
+            "name": "Chickpea curry"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://pantry.example/#organization",
+            "name": "The Test Pantry"
+          },
+          {
+            "@type": "ImageObject",
+            "@id": "https://pantry.example/#primaryimage",
+            "url": "https://pantry.example/img/curry.jpg"
+          },
+          {
+            "@type": "Recipe",
+            "@id": "https://pantry.example/chickpea-curry/#recipe",
+            "name": "Chickpea and spinach curry",
+            "image": { "@id": "https://pantry.example/#primaryimage" },
+            "publisher": { "@id": "https://pantry.example/#organization" },
+            "recipeYield": 4,
+            "prepTime": "PT10M",
+            "cookTime": "PT25M",
+            "recipeCuisine": ["Indian"],
+            "keywords": ["curry", "weeknight"],
+            "suitableForDiet": "https://schema.org/VeganDiet",
+            "recipeIngredient": [
+              "2 x 400g tins chickpeas, drained",
+              "200g spinach",
+              "1 tbsp curry powder"
+            ],
+            "recipeInstructions": [
+              "Fry the curry powder for a minute.",
+              "Add the chickpeas and simmer for 15 mins.",
+              "Stir in the spinach until wilted."
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body></body>
+</html>
