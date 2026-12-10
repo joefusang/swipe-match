@@ -7,3 +7,5 @@ coverage/
 next-env.d.ts
 # Copied verbatim from the original brief; keep its formatting as written
 docs/BRIEF.md
+# Supabase CLI state for the linked project (gitignored in supabase/.gitignore)
+supabase/.temp/
