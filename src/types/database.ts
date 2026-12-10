@@ -157,6 +157,7 @@ export type Database = {
         Args: { p_ingredients: Json; p_recipe: Json; p_recipe_id?: string };
         Returns: string;
       };
+      steps_within_limits: { Args: { steps: string[] }; Returns: boolean };
     };
     Enums: {
       [_ in never]: never;

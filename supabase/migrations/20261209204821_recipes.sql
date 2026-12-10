@@ -23,6 +23,29 @@ $$;
 revoke execute on function public.set_updated_at() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------------------------
+-- 1b. A helper for the method's check constraint below
+-- ---------------------------------------------------------------------------------------------
+-- A check constraint can't contain a sub-query, so "every step is 1 to 2,000 characters" needs a
+-- function. immutable: the same steps always give the same answer, which Postgres assumes of
+-- anything used in a check. A null step counts as invalid (`step is not null`), and an empty list
+-- is valid (bool_and over no rows is null, hence the coalesce).
+--
+-- A check runs with the rights of whoever is writing, so signed-in users need to be able to run
+-- it. Signed-out visitors can't write recipes, so they don't.
+create function public.steps_within_limits(steps text[])
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(bool_and(step is not null and char_length(btrim(step)) between 1 and 2000), true)
+  from unnest(steps) as step;
+$$;
+
+revoke execute on function public.steps_within_limits(text[]) from public, anon;
+grant execute on function public.steps_within_limits(text[]) to authenticated;
+
+-- ---------------------------------------------------------------------------------------------
 -- 2. recipes
 -- ---------------------------------------------------------------------------------------------
 create table public.recipes (
@@ -71,6 +94,19 @@ create table public.recipes (
   ),
   constraint recipes_source_url_format check (source_url ~ '^https?://'),
   constraint recipes_image_url_format check (image_url ~ '^https?://'),
+
+  -- Size limits, the same as the app's (src/lib/recipes/schemas.ts). The app's checks can be
+  -- skipped by calling the database API directly, so these are the ones that count. With a null
+  -- column the comparison is null, which passes, so empty optional fields are fine.
+  constraint recipes_text_lengths check (
+    char_length(description) <= 2000
+    and char_length(source_name) <= 200
+    and char_length(source_url) <= 2000
+    and char_length(image_url) <= 2000
+  ),
+  constraint recipes_instructions_limits check (
+    cardinality(instructions) <= 100 and public.steps_within_limits(instructions)
+  ),
 
   -- Vocabularies (src/lib/vocab.ts). `in (...)` with a null cuisine is null, so "not set" passes.
   constraint recipes_cuisine_check check (cuisine in (
@@ -123,9 +159,12 @@ create table public.recipe_ingredients (
 
   -- Also an index on (recipe_id, position), which covers "ingredients of this recipe" lookups.
   constraint recipe_ingredients_position_unique unique (recipe_id, position),
-  constraint recipe_ingredients_position_check check (position >= 1),
+  -- Positions are unique per recipe, so stopping them at 100 also caps a recipe at 100
+  -- ingredients: a limit across rows that a check on one row couldn't otherwise express.
+  constraint recipe_ingredients_position_check check (position between 1 and 100),
   constraint recipe_ingredients_raw_text_length check (char_length(btrim(raw_text)) between 1 and 500),
   constraint recipe_ingredients_name_length check (char_length(btrim(name)) between 1 and 200),
+  constraint recipe_ingredients_note_length check (char_length(note) <= 500),
   constraint recipe_ingredients_quantity_check check (quantity >= 0),
   constraint recipe_ingredients_quantity_max_check check (
     quantity_max is null or (quantity is not null and quantity_max >= quantity)
