@@ -11,7 +11,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(61);
+select plan(74);
 
 -- ---------------------------------------------------------------------------------------------
 -- Fixtures (as postgres, which bypasses RLS). The signup trigger creates Alice's and Bob's
@@ -119,6 +119,62 @@ select throws_ok(
   $$insert into public.recipe_ingredients (recipe_id, position, raw_text, name)
     values ('a1111111-1111-1111-1111-111111111111', 1, 'salt', 'salt')$$,
   '23505', null, 'two ingredients cannot share a position');
+
+-- Size limits. The app checks these too, but a signed-in user can call the database API directly
+-- with their own token and skip the app, so the database is where the limits have to hold.
+select throws_ok(
+  $$insert into public.recipes (visibility, title, servings, description)
+    values ('public', 'X', 1, repeat('a', 2001))$$,
+  '23514', null, 'a description over 2,000 characters is refused');
+select throws_ok(
+  $$insert into public.recipes (visibility, title, servings, source_name)
+    values ('public', 'X', 1, repeat('a', 201))$$,
+  '23514', null, 'a source name over 200 characters is refused');
+select throws_ok(
+  $$insert into public.recipes (visibility, title, servings, source_url)
+    values ('public', 'X', 1, 'https://example.com/' || repeat('a', 2000))$$,
+  '23514', null, 'a source link over 2,000 characters is refused');
+select throws_ok(
+  $$insert into public.recipes (visibility, title, servings, image_url)
+    values ('public', 'X', 1, 'https://example.com/' || repeat('a', 2000))$$,
+  '23514', null, 'an image link over 2,000 characters is refused');
+select throws_ok(
+  $$insert into public.recipes (visibility, title, servings, instructions)
+    values ('public', 'X', 1, array_fill('Stir.'::text, array[101]))$$,
+  '23514', null, 'more than 100 steps is refused');
+select throws_ok(
+  $$insert into public.recipes (visibility, title, servings, instructions)
+    values ('public', 'X', 1, array[repeat('a', 2001)])$$,
+  '23514', null, 'a step over 2,000 characters is refused');
+select throws_ok(
+  $$insert into public.recipes (visibility, title, servings, instructions)
+    values ('public', 'X', 1, array['Stir.', '   '])$$,
+  '23514', null, 'a blank step is refused');
+select throws_ok(
+  $$insert into public.recipes (visibility, title, servings, instructions)
+    values ('public', 'X', 1, array['Stir.', null])$$,
+  '23514', null, 'a missing (null) step is refused');
+select lives_ok(
+  $$insert into public.recipes (id, visibility, title, servings, description, source_name, instructions)
+    values ('a4444444-4444-4444-4444-444444444444', 'public', 'At the limits', 1, repeat('a', 2000),
+            repeat('a', 200), array_fill(repeat('a', 2000), array[100]))$$,
+  'text right at every limit is accepted');
+select throws_ok(
+  $$insert into public.recipe_ingredients (recipe_id, position, raw_text, name)
+    values ('a4444444-4444-4444-4444-444444444444', 101, 'salt', 'salt')$$,
+  '23514', null, 'a 101st ingredient is refused (positions stop at 100)');
+select throws_ok(
+  $$insert into public.recipe_ingredients (recipe_id, position, raw_text, name, note)
+    values ('a4444444-4444-4444-4444-444444444444', 1, 'salt', 'salt', repeat('a', 501))$$,
+  '23514', null, 'an ingredient note over 500 characters is refused');
+select lives_ok(
+  $$insert into public.recipe_ingredients (recipe_id, position, raw_text, name, note)
+    values ('a4444444-4444-4444-4444-444444444444', 100, 'salt', 'salt', repeat('a', 500))$$,
+  'a 100th ingredient with a 500-character note is accepted');
+select ok(
+  not has_function_privilege('anon', 'public.steps_within_limits(text[])', 'execute')
+    and has_function_privilege('authenticated', 'public.steps_within_limits(text[])', 'execute'),
+  'only signed-in users can run the steps check (writers need it; visitors can''t write)');
 
 -- ---------------------------------------------------------------------------------------------
 -- Signed out (anon): nothing. 42501 = insufficient privilege.
