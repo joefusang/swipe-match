@@ -45,6 +45,9 @@ export default async function Home() {
         <p className="text-muted-foreground">Signed in as {claims.email}</p>
       </div>
       <InstallHint />
+      <Button asChild className="h-12 text-base">
+        <Link href="/recipes">Recipes</Link>
+      </Button>
       <form action={signOut}>
         <Button type="submit" variant="outline" className="h-12 w-full text-base">
           Sign out
