@@ -2,7 +2,7 @@
 
 A "Tinder for recipes" PWA for couples and small groups. The full brief is [docs/BRIEF.md](docs/BRIEF.md): read it before starting a phase. Work one phase at a time (brief section 15) and stop at the end of each phase for Joe.
 
-**Current phase: 1 (recipes).** Phase 0 (foundations) is done.
+**Current phase: none in progress.** Phases 0 (foundations) and 1 (recipes) are done. Phase 2 (groups and swiping) starts in plan mode when Joe says so.
 
 @AGENTS.md
 
