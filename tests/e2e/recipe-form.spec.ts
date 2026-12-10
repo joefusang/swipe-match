@@ -14,6 +14,7 @@ async function startRecipe(page: Page, title: string, ingredients: string) {
   await page.goto("/recipes");
   await page.getByRole("link", { name: "Add a recipe" }).click();
   await expect(page.getByRole("heading", { name: "Add a recipe" })).toBeVisible();
+  await page.getByRole("tab", { name: "Type it in" }).click();
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("Total").fill("30");
   await page.getByLabel("Ingredients").fill(ingredients);
@@ -81,6 +82,7 @@ test("the form warns about peanuts as you type, and the warning follows the reci
 
 test("a recipe with problems is not saved, and what you typed is kept", async ({ page }) => {
   await page.goto("/recipes/new");
+  await page.getByRole("tab", { name: "Type it in" }).click();
   await page.getByLabel("Title").fill("Half a recipe");
   await page.getByLabel("Description").fill("Still thinking about this one.");
   await page.getByLabel("Total").fill("ninety");
